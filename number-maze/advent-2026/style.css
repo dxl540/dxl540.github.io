@@ -1,6 +1,26 @@
+@font-face {
+    font-family: 'Roboto';
+    /* normal */
+    src: url('../../fonts/Roboto-VariableFont_wdth\,wght.ttf');
+    font-style: normal;
+}
+
+@font-face {
+    font-family: 'Roboto';
+    /* italic */
+    src: url('../../fonts/Roboto-Italic-VariableFont_wdth\,wght.ttf');
+    font-style: italic;
+}
+
 body {
+    font-family: 'Roboto';
     background-color: white;
     color: black;
+}
+
+button,
+select {
+    font-family: 'Roboto';
 }
 
 body.dark {
@@ -8,27 +28,85 @@ body.dark {
     color: white;
 }
 
+body.dark button {
+    background-color: #242424;
+    color: #ffffff;
+    border: 1px solid #27272a;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+body.dark select {
+    background-color: #242424;
+    color: #ffffff;
+    border: 1px solid #27272a;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+body.dark button:hover {
+    background-color: #101010;
+}
+
+#topBar {
+    background-color: #ffffffc0;
+    display: grid;
+    position: sticky;
+    top: 0;
+    align-items: center;
+}
+
+#topBar.dark {
+    background-color: #000000c0;
+}
+
 #topButtons {
-    width: 100%;
-    display: flex;
+    max-width: 360px;
+    min-width: 150px;
+    display: grid;
+    grid-template-columns: 1fr 1.5fr 1fr;
     justify-content: space-between;
+    margin-bottom: 7px;
+    place-items: center;
+}
+
+#topButtons button {
+    width: fit-content;
+}
+
+#darkModeButton {
+    font-size: 20px;
+    padding: 0px 2px;
 }
 
 #levelSelect {
-    width: 240px;
+    width: 100%;
     height: 30px;
     font-size: 24px;
 
     display: flex;
     justify-content: center;
     align-items: center;
+    margin-bottom: 7px;
 }
 
 #levelButtons {
     display: grid;
-    grid-template-columns: 120px 120px 120px;
+    max-width: 360px;
+    min-width: 150px;
+    grid-template-columns: 1fr 1fr 1fr;
     grid-template-rows: 30px;
+    place-items: center;
     gap: 5px;
+    margin-bottom: 7px;
+}
+
+#levelButtons button {
+    width: fit-content;
+    height: 30px;
+    font-size: 24px;
+
+    align-items: center;
 }
 
 #previousLevel {
@@ -46,22 +124,20 @@ body.dark {
     grid-row: 1;
 }
 
-#levelButtons button {
-    width: 120px;
-    height: 30px;
-    font-size: 24px;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
 #introText {
     white-space: pre-line;
     text-align: center;
     max-width: 90vw;
     overflow-wrap: break-word;
     margin-bottom: 0px;
+}
+
+#shareAll {
+    font-size: 16px;
+}
+
+#shareAll.hidden {
+    display: none;
 }
 
 #status {
@@ -73,14 +149,15 @@ body.dark {
 }
 
 #solveInfo {
-    display: flex;
     align-items: center;
     gap: 10px;
+    margin-top: 15px;
+    margin-bottom: 7px;
+    vertical-align: middle;
 }
 
 #share {
-    height: 15px;
-    font-size: 8pt;
+    font-size: 16px;
 }
 
 #share.hidden {
@@ -89,17 +166,35 @@ body.dark {
 
 #timeText {
     white-space: pre-line;
+    font-size: 12px;
     text-align: center;
     max-width: 90vw;
     overflow-wrap: break-word;
     margin-top: 0px;
-    margin: 0px;
+    vertical-align: middle;
+}
+
+#time {
+    font-size: 24px;
+    text-align: center;
+    margin-right: 10px;
+    vertical-align: middle;
+}
+
+#shareCopied {
+    font-size: 12px;
+}
+
+#shareAllCopied {
+    font-size: 12px;
 }
 
 #verticalWrapper {
     display: flex;
     flex-direction: column;
-    align-items: center;
+    align-items: safe center;
+    min-width: 100%;
+    width: max-content;
 }
 
 #game {
@@ -159,4 +254,8 @@ body.dark {
 
 #controls {
     margin-top: 20px;
+}
+
+.material-symbols-outlined {
+    font-size: inherit;
 }

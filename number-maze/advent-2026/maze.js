@@ -1,15 +1,28 @@
+const start_date = new Date("2026-12-01T00:00:00-08:00");
+const current_time = new Date();
+const days_since_start = Math.ceil((current_time - start_date) / 86400000);
+const num_days = Math.min(Math.max(0, days_since_start), 25);
+const levels = all_levels.slice(0, 1 + num_days);
+
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 const status_text = document.getElementById("status");
 const time_text = document.getElementById("timeText");
+const time_display = document.getElementById("time");
 const upper_text = document.getElementById("introText");
 
 const dark_button = document.getElementById("darkModeButton");
 let dark_mode = false;
+const op_color_button = document.getElementById("opColorsButton");
+let op_colors = true;
 let colors = {
     background: "white",
     wall: "black",
-    target: "blue"
+    target: "blue",
+    "+": "green",
+    "-": "magenta",
+    "x": "darkorange",
+    "/": "SlateBlue"
 };
 
 const hide_controls_button = document.getElementById("hideControlsButton");
@@ -71,7 +84,33 @@ setInterval(function () {
 
     if (!adventLevelSolved[level_id]) {
         adventLevelTimes[level_id] += elapsed;
-        time_text.textContent = `Time elapsed: ${show_time(adventLevelTimes[level_id])}`;
+        time_text.textContent = `Time elapsed`;
+        time_display.textContent = `${show_time(adventLevelTimes[level_id])}`;
+    }
+
+    if (level_select.selectedIndex === 0) {
+        if (days_since_start < 1) {
+            let time_to_start = start_date - currentTimestamp;
+            if (time_to_start > 0) {
+                upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(time_to_start)}!
+Once the calendar starts, refresh the page to see the first puzzle!
+Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+
+Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+Thanks to Mark Saengrungkongka for helping with UI redesign!
+
+During the calendar, you'll be able to view and share your overall results here.`
+            } else {
+                upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> has started!
+<b>Refresh the page</b> to see the first puzzle!
+Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+
+Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+Thanks to Mark Saengrungkongka for helping with UI redesign!
+
+During the calendar, you'll be able to view and share your overall results here.`
+            }
+        }
     }
 
     lastTimestamp = currentTimestamp;
@@ -96,12 +135,19 @@ const right_button = document.getElementById("rightButton");
 const undo_button = document.getElementById("undoButton");
 
 const share_button = document.getElementById("share");
+const share_copied = document.getElementById("shareCopied");
+const share_all = document.getElementById("shareAll");
+const share_all_copied = document.getElementById("shareAllCopied");
 
 const tile_size = 50;
 const wall_size = 5;
 const wall_length = tile_size + wall_size
 const tile_offset = wall_length / 2;
 const half_wall_size = wall_size / 2;
+
+let rect = canvas.getBoundingClientRect();
+let scale_x = canvas.width / rect.width;
+let scale_y = canvas.height / rect.height;
 
 const player_size = 36;
 const player_offset = tile_offset - player_size / 2;
@@ -123,7 +169,7 @@ for (let i = 0; i < levels.length; i++) {
     const option = document.createElement("option");
 
     option.value = i;
-    option.textContent = `Day ${i}: ${levels[i].title}`;
+    option.textContent = `Day ${i} - ${levels[i].title}`;
 
     level_select.appendChild(option);
 }
@@ -131,6 +177,8 @@ for (let i = 0; i < levels.length; i++) {
 let maze;
 let height;
 let width;
+let default_height;
+let default_width;
 let target_x;
 let target_y;
 let walls_h;
@@ -144,6 +192,27 @@ let intro_text;
 let player_path;
 let level_id;
 
+function centerView() {
+    requestAnimationFrame(() => {
+        const scroller = document.scrollingElement;
+        scroller.scrollLeft =
+            (scroller.scrollWidth - scroller.clientWidth) / 2;
+    });
+}
+
+function scalePixels() {
+    default_width = width * tile_size + wall_size;
+    default_height = height * tile_size + wall_size;
+    dpr = window.devicePixelRatio * (window.visualViewport?.scale ?? 1);
+
+    canvas.width = Math.floor(dpr * default_width);
+    canvas.height = Math.floor(dpr * default_height);
+    const display_width = Math.floor(Math.min(default_width, window.innerWidth * 0.9));
+    canvas.style.width = `${display_width}px`;
+    canvas.style.height = `${Math.floor(display_width * canvas.width / canvas.height)}px`;
+    ctx.scale(dpr, dpr);
+}
+
 function initialize_maze(level_number) {
     let level_data = levels[level_number];
 
@@ -153,8 +222,8 @@ function initialize_maze(level_number) {
     target_x = width - 1;
     target_y = 0;
 
-    canvas.width = width * tile_size + wall_size;
-    canvas.height = width * tile_size + wall_size;
+    scalePixels();
+
     ctx.textBaseline = "middle";
     ctx.textAlign = "center";
 
@@ -169,26 +238,62 @@ function initialize_maze(level_number) {
     player_num = start_num;
 
     intro_text = level_data.intro_text;
-    upper_text.innerHTML = intro_text;
 
     level_id = level_data.id;
 
     player_path = [[player_x, player_y, start_num]];
 
     if (adventLevelSolved[level_id]) {
-        time_text.textContent = `Solved in ${show_time(adventLevelTimes[level_id])}!`;
+        time_text.textContent = `Solved in`
+        time_display.textContent = `${show_time(adventLevelTimes[level_id])}!`;
         share_button.classList.toggle("hidden", false);
     } else {
-        time_text.textContent = `Time elapsed: ${show_time(adventLevelTimes[level_id])}`;
+        time_text.textContent = `Time elapsed`;
+        time_display.textContent = `${show_time(adventLevelTimes[level_id])}`;
         share_button.classList.toggle("hidden", true);
     }
-    share_button.textContent = "Share";
+    share_copied.textContent = "";
 
     mouse_down = false;
     scratch_work = new Set();
     last_mouse_x = -1;
     last_mouse_y = -1;
     draw_mode = 0;
+
+    share_all.classList.toggle("hidden", true);
+    share_all_copied.innerText = "";
+    if (level_number === 0) {
+        if (days_since_start < 1) {
+            intro_text = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(start_date - current_time)}!
+Once the calendar starts, refresh the page to see the first puzzle!
+Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+
+Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+Thanks to Mark Saengrungkongka for helping with UI redesign!
+
+During the calendar, you'll be able to view and share your overall results here.`
+        } else if (days_since_start > 25) {
+            intro_text = `The <b>2026 Number Mazes Advent Calendar</b> has concluded!
+You can still continue working on the puzzles; they'll stay on this site indefinitely.
+Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
+
+Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
+Thanks to Mark Saengrungkongka for helping with UI redesign!
+And thank you for playing!
+
+You can view and share your overall results here.`
+        }
+
+        intro_text += "\n <center><table> <style>td {padding: 2px 5px;} </style>";
+        for (let i = 1; i < levels.length; i++) {
+            const temp_id = levels[i].id;
+            const temp_solved = adventLevelSolved[temp_id] ? show_time(adventLevelTimes[temp_id]) : "<span style='color: red'>Unsolved</span>";
+            intro_text += `\n <tr><td style = 'text-align: center;'>Day ${i}</td> <td>${levels[i].title}</td> <td style='text-align: center;'>${temp_solved}</td></tr>`;
+        }
+        intro_text += "</table></center}";
+        share_all.classList.toggle("hidden", false);
+    }
+    upper_text.innerHTML = intro_text;
 
     draw();
 }
@@ -252,12 +357,21 @@ function scratchNeighbors(endpoint_x, endpoint_y) {
     ];
 }
 
-function draw() {
+async function draw() {
+    updateScale();
+    scalePixels();
+
+    await document.fonts.load('48px "Roboto"');
+
+    ctx.textBaseline = "middle";
+    ctx.textAlign = "center";
+
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.fillStyle = colors.background;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
+    // walls
     ctx.fillStyle = colors.wall;
 
     for (let j = 0; j < height + 1; j++) {
@@ -276,24 +390,29 @@ function draw() {
         }
     }
 
+    // scratch work lines
     ctx.strokeStyle = "lightgreen";
+    ctx.lineWidth = wall_size;
     for (const entry of scratch_work) {
         const coords = entry.split(",").map(Number);
+        let start_x = coords[0] * tile_size + tile_offset;
+        let start_y = coords[1] * tile_size + tile_offset;
+        let end_x = coords[2] * tile_size + tile_offset;
+        let end_y = coords[3] * tile_size + tile_offset;
+        if (coords[0] === coords[2]) {
+            start_y -= half_wall_size;
+            end_y += half_wall_size;
+        } else {
+            start_x -= half_wall_size;
+            end_x -= half_wall_size;
+        }
         ctx.beginPath();
-        ctx.moveTo(coords[0] * tile_size + tile_offset, coords[1] * tile_size + tile_offset);
-        ctx.lineTo(coords[2] * tile_size + tile_offset, coords[3] * tile_size + tile_offset);
+        ctx.moveTo(start_x, start_y);
+        ctx.lineTo(end_x, end_y);
         ctx.stroke();
     }
 
-    ctx.strokeStyle = "red";
-    ctx.lineWidth = wall_size;
-    ctx.beginPath();
-    ctx.moveTo(player_path[0][0] * tile_size + tile_offset, player_path[0][1] * tile_size + tile_offset);
-    for (let i = 1; i < player_path.length; i++) {
-        ctx.lineTo(player_path[i][0] * tile_size + tile_offset, player_path[i][1] * tile_size + tile_offset)
-    }
-    ctx.stroke()
-
+    // operations
     for (let j = 0; j < height; j++) {
         for (let i = 0; i < width; i++) {
             let cell_text = maze[j][i];
@@ -301,13 +420,18 @@ function draw() {
                 ctx.fillStyle = colors.target;
                 cell_text = String(target_num);
             } else {
-                ctx.fillStyle = colors.wall;
+                if (op_colors) {
+                    ctx.fillStyle = colors[cell_text[0]];
+                } else {
+                    ctx.fillStyle = colors.wall;
+                }
             }
-            ctx.font = `${font_size * (2.0 / Math.max(2, cell_text.length))}px Arial`;
+            ctx.font = `${font_size * (2.0 / Math.max(2, cell_text.length))}px Roboto`;
             ctx.fillText(cell_text, i * tile_size + tile_offset, j * tile_size + tile_offset);
         }
     }
 
+    // scratch work number
     let neighbors = 1;
     let last_line = "";
     let new_line = "";
@@ -335,7 +459,15 @@ function draw() {
             ctx.fillRect(current_x * tile_size + player_offset, current_y * tile_size + player_offset, player_size, player_size);
             ctx.fillStyle = "green";
             let rounded_current_num = 0.0 + Number(current_num.toFixed(10));
-            const current_text = player_num_rounder.format(rounded_current_num);
+            let current_text = player_num_rounder.format(rounded_current_num);
+            let re_rounded_num = Number(current_text);
+            if (Number.isInteger(re_rounded_num)) {
+                if (rounded_current_num - re_rounded_num > 5e-11) {
+                    current_text += "+ε";
+                } else if (rounded_current_num - re_rounded_num < -5e-11) {
+                    current_text += "-ε";
+                }
+            }
             ctx.font = `${font_size * (2.0 / Math.max(2, current_text.length))}px Arial`
             ctx.fillText(current_text, current_x * tile_size + tile_offset, current_y * tile_size + tile_offset);
         }
@@ -344,12 +476,31 @@ function draw() {
         current_y = new_y;
     }
 
+    // player path
+    ctx.strokeStyle = "red";
+    ctx.lineWidth = wall_size;
+    ctx.beginPath();
+    ctx.moveTo(player_path[0][0] * tile_size + tile_offset, player_path[0][1] * tile_size + tile_offset);
+    for (let i = 1; i < player_path.length; i++) {
+        ctx.lineTo(player_path[i][0] * tile_size + tile_offset, player_path[i][1] * tile_size + tile_offset)
+    }
+    ctx.stroke()
+
+    // player
     ctx.fillStyle = "red";
     ctx.fillRect(player_x * tile_size + player_offset, player_y * tile_size + player_offset, player_size, player_size);
-    ctx.fillStyle = "cyan";
+    ctx.fillStyle = "yellow";
     let rounded_num = 0.0 + Number(player_num.toFixed(10));
     let player_text = player_num_rounder.format(rounded_num);
-    ctx.font = `${font_size * (2.0 / Math.max(2, player_text.length))}px Arial`
+    let re_rounded_num = Number(player_text);
+    if (Number.isInteger(re_rounded_num)) {
+        if (rounded_num - re_rounded_num > 5e-11) {
+            player_text += "+ε";
+        } else if (rounded_num - re_rounded_num < -5e-11) {
+            player_text += "-ε";
+        }
+    }
+    ctx.font = `${font_size * (2.0 / Math.max(2, player_text.length))}px Roboto`
     ctx.fillText(player_text, player_x * tile_size + tile_offset, player_y * tile_size + tile_offset);
 
     let status_num = status_num_rounder.format(rounded_num);
@@ -358,7 +509,8 @@ function draw() {
             status_text.textContent = "You win!";
             adventLevelSolved[level_id] = 1;
             localStorage.setItem("adventLevelSolved", JSON.stringify(adventLevelSolved));
-            time_text.textContent = `Solved in ${show_time(adventLevelTimes[level_id])}!`;
+            time_text.textContent = `Solved in `;
+            time_display.textContent = `${show_time(adventLevelTimes[level_id])}!`;
             share_button.classList.toggle("hidden", false);
         } else {
             status_text.innerHTML = `You need to finish with the target number <span style="color: ${colors.target};">${target_num}</span>. Keep trying! (Current number: <span style="color: red">${status_num}</span>)`;
@@ -498,28 +650,68 @@ ${level_select.options[level_select.selectedIndex].text}
 Solved in ${show_time(adventLevelTimes[level_id])}!`;
     try {
         await navigator.clipboard.writeText(copy_text);
-        share_button.textContent = "Copied to clipboard!";
+        share_copied.textContent = "Copied to clipboard!";
     } catch (error) {
-        share_button.textContent = "Failed to copy :(";
+        share_copied.textContent = "Failed to copy :(";
+    }
+});
+
+share_all.addEventListener("click", async function () {
+    let copy_text = `Number Mazes 2026 Advent`;
+    for (let i = 1; i < levels.length; i++) {
+        const temp_id = levels[i].id;
+        const temp_solved = adventLevelSolved[temp_id] ? show_time(adventLevelTimes[temp_id]) : "Unsolved";
+        copy_text += `\n${level_select.options[i].text}: ${temp_solved}`;
+    }
+    try {
+        await navigator.clipboard.writeText(copy_text);
+        share_all_copied.textContent = "Copied to clipboard!";
+    } catch (error) {
+        share_all_copied.textContent = "Failed to copy :(";
     }
 });
 
 dark_button.addEventListener("click", function () {
     dark = document.body.classList.toggle("dark");
+    document.getElementById("topBar").classList.toggle("dark");
     if (dark_mode) {
         dark_mode = false;
-        colors.background = "white";
-        colors.wall = "black";
-        colors.target = "blue";
-        dark_button.textContent = "Dark mode";
+        colors = {
+            background: "white",
+            wall: "black",
+            target: "blue",
+            "+": "green",
+            "-": "magenta",
+            "x": "darkorange",
+            "/": "SlateBlue"
+        };
+        dark_button.innerHTML = '<span class="material-symbols-outlined">dark_mode</span>';
     } else {
         dark_mode = true;
-        colors.background = "black";
-        colors.wall = "white";
-        colors.target = "cyan";
-        dark_button.textContent = "Light mode";
+        colors = {
+            background: "black",
+            wall: "white",
+            target: "cyan",
+            "+": "lightgreen",
+            "-": "pink",
+            "x": "NavajoWhite",
+            "/": "plum"
+        };
+        dark_button.innerHTML = '<span class="material-symbols-outlined">brightness_6</span>';
     }
     localStorage.setItem("darkMode", dark);
+    draw();
+});
+
+op_color_button.addEventListener("click", function () {
+    if (op_colors) {
+        op_colors = false;
+        op_color_button.textContent = "Color operations";
+    } else {
+        op_colors = true;
+        op_color_button.textContent = "Uncolor operations";
+    }
+    localStorage.setItem("opcolor", op_colors);
     draw();
 });
 
@@ -556,11 +748,9 @@ canvas.addEventListener("pointercancel", function (event) {
 
 canvas.addEventListener("pointermove", function (event) {
     if (mouse_down) {
-        const rect = canvas.getBoundingClientRect();
-
-        const unclipped_mouse_x = Math.floor((event.clientX - rect.left - half_wall_size) / tile_size);
+        const unclipped_mouse_x = Math.floor((event.clientX - rect.left - half_wall_size) / tile_size * scale_x);
         const mouse_x = Math.min(width - 1, Math.max(0, unclipped_mouse_x));
-        const unclipped_mouse_y = Math.floor((event.clientY - rect.top - half_wall_size) / tile_size);
+        const unclipped_mouse_y = Math.floor((event.clientY - rect.top - half_wall_size) / tile_size * scale_y);
         const mouse_y = Math.min(width - 1, Math.max(0, unclipped_mouse_y));
 
         const mouse_x_delta = mouse_x - last_mouse_x;
@@ -615,8 +805,31 @@ canvas.addEventListener("pointermove", function (event) {
     }
 });
 
-initialize_maze(0);
+function updateScale() {
+    rect = canvas.getBoundingClientRect();
+    scale_x = default_width / rect.width;
+    scale_y = default_height / rect.height;
+}
+
+window.addEventListener("resize", draw);
+visualViewport.addEventListener("resize", draw);
+window.addEventListener("load", updateScale);
+
+level_select.selectedIndex = days_since_start > 25 ? 0 : levels.length - 1;
+initialize_maze(level_select.selectedIndex);
 
 if (localStorage.getItem("darkMode") === "true") {
     dark_button.dispatchEvent(new Event("click"));
 }
+if (localStorage.getItem("opcolor") === "false") {
+    op_color_button.dispatchEvent(new Event("click"));
+}
+
+console.log("The console, eh? Can't say I'm surprised.");
+console.log("Presumably you want the remaining levels early.");
+console.log("Well, I'll give you what you're looking for.");
+console.log("They're in the 'all_levels' variable. No tricks.");
+console.log("But before you look, let me ask you one thing.")
+console.log("This would be like buying a physical advent calendar,")
+console.log("only to open every single compartment on the first day.")
+console.log("Would you do that?")

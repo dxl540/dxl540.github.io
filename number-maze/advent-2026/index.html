@@ -3,38 +3,76 @@
 
 <head>
     <title>Number Maze</title>
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=undo,keyboard_arrow_up,keyboard_arrow_down,keyboard_arrow_left,keyboard_arrow_right,dark_mode,brightness_6,restart_alt,share" />
     <link rel="stylesheet" href="style.css">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
 </head>
 
 <body>
     <div id="verticalWrapper">
-        <div id="topButtons">
-            <button id="hideControlsButton">Hide D-pad</button>
-            <button id="darkModeButton">Dark mode</button>
-        </div>
-        <select id="levelSelect"></select>
-        <div id="levelButtons">
-            <button id="previousLevel">Previous</button>
-            <button id="resetLevel">Reset</button>
-            <button id="nextLevel">Next</button>
+        <div id="topBar">
+            <div id="topButtons">
+                <button id="hideControlsButton">
+                    Hide D-pad
+                </button>
+                <button id="opColorsButton">Uncolor operations</button>
+                <button id="darkModeButton"><span class="material-symbols-outlined">
+                        dark_mode
+                    </span></button>
+            </div>
+            <select id="levelSelect"></select>
+            <div id="levelButtons">
+                <button id="previousLevel">
+                    <span class="material-symbols-outlined">keyboard_arrow_left</span>
+                </button>
+                <button id="resetLevel">
+                    <span class="material-symbols-outlined">restart_alt</span>
+                </button>
+                <button id="nextLevel">
+                    <span class="material-symbols-outlined">keyboard_arrow_right</span>
+                </button>
+            </div>
         </div>
 
         <p id="introText"></p>
+        <button id="shareAll">
+            <span class="material-symbols-outlined">share</span>
+        </button>
+        <span id="shareAllCopied"></span>
+
         <p id="status"></p>
         <div id="solveInfo">
-            <p id="timeText"></p>
-            <button id="share">Share</button>
+            <span id="timeText"></span>
+            <span id="time"></span>
+            <button id="share">
+                <span class="material-symbols-outlined">share</span>
+            </button><br>
+            <center>
+                <span id="shareCopied"></span>
+            </center>
         </div>
 
         <canvas id="game" width="600" height="600"></canvas>
 
+
         <div id="controls">
-            <button id="upButton">↑</button>
-            <button id="leftButton">←</button>
-            <button id="undoButton">↶</button>
-            <button id="rightButton">→</button>
-            <button id="downButton">↓</button>
+            <button id="upButton">
+                <span class="material-symbols-outlined">keyboard_arrow_up</span>
+            </button>
+            <button id="leftButton">
+                <span class="material-symbols-outlined">keyboard_arrow_left</span>
+            </button>
+            <button id="undoButton">
+                <span class="material-symbols-outlined">undo</span>
+            </button>
+            <button id="rightButton">
+                <span class="material-symbols-outlined">keyboard_arrow_right</span>
+            </button>
+            <button id="downButton">
+                <span class="material-symbols-outlined">keyboard_arrow_down</span>
+            </button>
         </div>
 
     </div>
