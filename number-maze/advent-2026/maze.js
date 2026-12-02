@@ -647,7 +647,8 @@ undo_button.addEventListener("click", undo);
 share_button.addEventListener("click", async function () {
     const copy_text = `Number Mazes 2026 Advent
 ${level_select.options[level_select.selectedIndex].text}
-Solved in ${show_time(adventLevelTimes[level_id])}!`;
+Solved in ${show_time(adventLevelTimes[level_id])}!
+https://dxl540.github.io/number-maze/advent-2026`;
     try {
         await navigator.clipboard.writeText(copy_text);
         share_copied.textContent = "Copied to clipboard!";
@@ -663,6 +664,7 @@ share_all.addEventListener("click", async function () {
         const temp_solved = adventLevelSolved[temp_id] ? show_time(adventLevelTimes[temp_id]) : "Unsolved";
         copy_text += `\n${level_select.options[i].text}: ${temp_solved}`;
     }
+    copy_text += `\nhttps://dxl540.github.io/number-maze/advent-2026`
     try {
         await navigator.clipboard.writeText(copy_text);
         share_all_copied.textContent = "Copied to clipboard!";
