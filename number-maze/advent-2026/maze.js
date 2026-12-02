@@ -789,6 +789,42 @@ canvas.addEventListener("pointermove", function (event) {
             }
         }
 
+        if (draw_mode === 2) {
+            if (mouse_x - player_x === 1 && mouse_y - player_y === 1) {
+                if (!walls_v[player_y][mouse_x] && !walls_h[mouse_y][mouse_x]) {
+                    moveRight();
+                    moveDown();
+                } else if (!walls_h[mouse_y][player_x] && !walls_v[mouse_y][mouse_x]) {
+                    moveDown();
+                    moveRight();
+                }
+            } else if (mouse_x - player_x === 1 && mouse_y - player_y === -1) {
+                if (!walls_v[player_y][mouse_x] && !walls_h[player_y][mouse_x]) {
+                    moveRight();
+                    moveUp();
+                } else if (!walls_h[player_y][player_x] && !walls_v[mouse_y][mouse_x]) {
+                    moveUp();
+                    moveRight();
+                }
+            } else if (mouse_x - player_x === -1 && mouse_y - player_y === 1) {
+                if (!walls_v[player_y][player_x] && !walls_h[mouse_y][mouse_x]) {
+                    moveLeft();
+                    moveDown();
+                } else if (!walls_h[mouse_y][player_x] && !walls_v[mouse_y][player_x]) {
+                    moveDown();
+                    moveLeft();
+                }
+            } else if (mouse_x - player_x === -1 && mouse_y - player_y === -1) {
+                if (!walls_v[player_y][player_x] && !walls_h[player_y][mouse_x]) {
+                    moveLeft();
+                    moveUp();
+                } else if (!walls_h[player_y][player_x] && !walls_v[mouse_y][player_x]) {
+                    moveUp();
+                    moveLeft();
+                }
+            }
+        }
+
         if (drawn_line !== "") {
             if (draw_mode === 0) {
                 draw_mode = scratch_work.has(drawn_line) ? -1 : 1;
