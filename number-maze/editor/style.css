@@ -18,9 +18,12 @@ body {
     color: black;
 }
 
-button,
-select {
+button, select, input, textarea {
     font-family: 'Roboto';
+}
+
+input, textarea{
+    font-size: 16px;
 }
 
 body.dark {
@@ -36,6 +39,27 @@ body.dark button {
     transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
 
+body.dark textarea, body.dark input {
+    background-color: #242424;
+    color: #ffffff;
+    border: 1px solid #27272a;
+    cursor: pointer;
+}
+
+button {
+    border-radius: 4px;
+    border: 1px solid #999999;
+  background-color: #efefef;
+}
+
+button:hover {
+  background-color: #e5e5e5;
+}
+
+button:active {
+  background-color: #dcdcdc;
+}
+
 body.dark select {
     background-color: #242424;
     color: #ffffff;
@@ -43,6 +67,7 @@ body.dark select {
     cursor: pointer;
     transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
 }
+
 
 body.dark button:hover {
     background-color: #101010;
@@ -96,8 +121,19 @@ body.dark button:hover {
     display: grid;
     max-width: 360px;
     min-width: 150px;
-    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr 1fr;
-    grid-template-rows: 1fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr 1fr;
+    grid-template-rows: 30px;
+    place-items: center;
+    gap: 5px;
+    margin-bottom: 7px;
+}
+
+#toolButtons {
+    display: grid;
+    max-width: 360px;
+    min-width: 150px;
+    grid-template-columns: 1fr 1fr 1fr 1fr 1fr 1fr;
+    grid-template-rows: 30px;
     place-items: center;
     gap: 5px;
     margin-bottom: 7px;
@@ -111,34 +147,39 @@ body.dark button:hover {
     align-items: center;
 }
 
+#toolButtons button {
+    width: fit-content;
+    height: 30px;
+    font-size: 24px;
+
+    align-items: center;
+}
+
 #previousLevel {
-    grid-column: 2;
+    grid-column: 1;
     grid-row: 1;
 }
 
 #resetLevel {
-    grid-column: 4;
+    grid-column: 2;
     grid-row: 1;
 }
 
 #nextLevel {
-    grid-column: 6;
+    grid-column: 3;
     grid-row: 1;
 }
 
+
 #deleteLevel {
     grid-column: 1;
-    grid-row: 2;
+    grid-row: 1;
 }
 
-#renameLevel {
-    grid-column: 3;
-    grid-row: 2;
-}
 
 #saveLevel {
-    grid-column: 5;
-    grid-row: 2;
+    grid-column: 4;
+    grid-row: 1;
 }
 
 #saveLevel.red {
@@ -146,30 +187,45 @@ body.dark button:hover {
 }
 
 #playLevel {
-    grid-column: 7;
-    grid-row: 2;
+    grid-column: 6;
+    grid-row: 1;
 }
 
 #importLevel {
     grid-column: 2;
-    grid-row: 3;
+    grid-row: 1;
 }
 
 #exportLevel {
-    grid-column: 4;
-    grid-row: 3;
+    grid-column: 3;
+    grid-row: 1;
 }
 
 #info {
-    grid-column: 6;
-    grid-row: 3;
+    grid-column: 5;
+    grid-row: 1;
+}
+
+#textEdit{
+    padding-top: 10px;
+}
+
+#textEdit > span{
+    flex: 1 0 100%; 
+    font-size: 10pt;
+}
+
+#textEdit.hidden{
+    display: none;
 }
 
 #intro {
+    max-width: 360px;
     align-items: center;
     vertical-align: middle;
     justify-content: center;
     display: flex;
+    flex-wrap: wrap;
 }
 
 #introText {
@@ -184,11 +240,21 @@ body.dark button:hover {
     display: none;
 }
 
-#introChange {
-    font-size: 12px;
+#titleEdit{
+    field-sizing: content;
+    width: 352px;
+    flex: 1 0 100%;
 }
 
-#introChange.hidden {
+#introTextEdit{
+    field-sizing: content;
+    width: 354px;
+    min-height: 4rem; 
+    flex: 1 0 100%;
+}
+
+
+#introTextPreview.hidden{
     display: none;
 }
 
@@ -261,8 +327,8 @@ body.dark button:hover {
 
 #grid {
     display: grid;
-    grid-template-columns: 30px 30px 1fr 30px 30px;
-    grid-template-rows: 30px 30px 1fr 30px 30px;
+    grid-template-columns: 20px 20px 1fr 20px 20px;
+    grid-template-rows: 20px 20px 1fr 20px 20px;
     gap: 5px;
     place-items: center;
 }
@@ -282,68 +348,72 @@ body.dark button:hover {
 #game.hidden {
     display: none;
 }
-
+.sizeButton{
+    padding: 0pt;
+    margin: -2pt;
+    border-color: transparent;
+}
 #expandUp {
     grid-row: 1;
     grid-column: 3;
-    height: 30px;
-    width: 90px;
+    height: 20px;
+    width: 100%;
     font-size: 20px;
 }
 
 #contractDown {
     grid-row: 2;
     grid-column: 3;
-    height: 30px;
-    width: 90px;
+    height: 20px;
+    width: 100%;
     font-size: 20px;
 }
 
 #expandDown {
     grid-row: 5;
     grid-column: 3;
-    height: 30px;
-    width: 90px;
+    height: 20px;
+    width: 100%;
     font-size: 20px;
 }
 
 #contractUp {
     grid-row: 4;
     grid-column: 3;
-    height: 30px;
-    width: 90px;
+    height: 20px;
+    width: 100%;
     font-size: 20px;
 }
 
 #expandLeft {
     grid-row: 3;
     grid-column: 1;
-    height: 90px;
-    width: 30px;
+    height: 100%;
+    width: 20px;
     font-size: 20px;
 }
 
 #contractRight {
     grid-row: 3;
     grid-column: 2;
-    height: 90px;
-    width: 30px;
+    height: 100%;
+    width: 20px;
     font-size: 20px;
 }
 
 #expandRight {
     grid-row: 3;
     grid-column: 5;
-    height: 90px;
-    width: 30px;
+    height: 100%;
+    width: 20px;
     font-size: 20px;
 }
 
 #contractLeft {
     grid-row: 3;
     grid-column: 4;
-    height: 90px;
-    width: 30px;
+    height: 100%;
+    width: 20px;
     font-size: 20px;
 }
 

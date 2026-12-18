@@ -94,7 +94,9 @@ const rename_level = document.getElementById("renameLevel");
 const save_level = document.getElementById("saveLevel");
 const play_level = document.getElementById("playLevel");
 
-const intro_change = document.getElementById("introChange");
+const intro_text_edit = document.getElementById("introTextEdit");
+const title_edit = document.getElementById("titleEdit");
+const text_edit = document.getElementById("textEdit");
 
 const import_level = document.getElementById("importLevel");
 const export_level = document.getElementById("exportLevel");
@@ -322,6 +324,8 @@ function initialize_maze(level_number, level_changed) {
 
     share_button.classList.toggle("hidden", true);
     share_copied.innerText = "";
+    title_edit.value = title;
+    intro_text_edit.value = intro_text;
     upper_text.innerHTML = intro_text;
 
     playActive = false;
@@ -332,7 +336,7 @@ function initialize_maze(level_number, level_changed) {
     status_text.classList.toggle("hidden", true);
     time_text.classList.toggle("hidden", true);
     time_display.classList.toggle("hidden", true);
-    intro_change.classList.toggle("hidden", false);
+    text_edit.classList.toggle("hidden", false);
 
     expand_up.classList.toggle("hidden", false);
     expand_down.classList.toggle("hidden", false);
@@ -342,8 +346,8 @@ function initialize_maze(level_number, level_changed) {
     contract_up.classList.toggle("hidden", false);
     contract_right.classList.toggle("hidden", false);
     contract_left.classList.toggle("hidden", false);
-    grid.style.gridTemplateRows = `30px 30px 1fr 30px 30px`;
-    grid.style.gridTemplateColumns = `30px 30px 1fr 30px 30px`;
+    grid.style.gridTemplateRows = `20px 20px 1fr 20px 20px`;
+    grid.style.gridTemplateColumns = `20px 20px 1fr 20px 20px`;
     play_level.innerHTML = `<span class="material-symbols-outlined">play_arrow</span>`;
 
     tile_selected = false;
@@ -395,7 +399,7 @@ function play_maze(resetTimer) {
     status_text.classList.toggle("hidden", false);
     time_text.classList.toggle("hidden", false);
     time_display.classList.toggle("hidden", false);
-    intro_change.classList.toggle("hidden", true);
+    text_edit.classList.toggle("hidden", true);
 
     expand_up.classList.toggle("hidden", true);
     expand_down.classList.toggle("hidden", true);
@@ -789,6 +793,9 @@ function chainMoves(moves) {
 }
 
 document.addEventListener("keydown", function (event) {
+    if([intro_text_edit, title_edit].includes(document.activeElement)){
+        return;
+    }
     if (start_selected) {
         if (event.key === "Enter") {
             if (selected_text.match(/^-?\d+$/)) {
@@ -870,6 +877,18 @@ document.addEventListener("keydown", function (event) {
             play_level.dispatchEvent(new Event("click"));
         }
     }
+});
+
+intro_text_edit.addEventListener("input", function(){
+    intro_text = intro_text_edit.value;
+    upper_text.innerHTML = intro_text_edit.value;
+    updateLevel();
+});
+
+title_edit.addEventListener("input", function(){
+    title = title_edit.value;
+    level_select.options[level_select.selectedIndex].textContent = title;
+    updateLevel();
 });
 
 level_select.addEventListener("change", function () {
@@ -982,23 +1001,14 @@ delete_level.addEventListener("click", function () {
     }
 });
 
-rename_level.addEventListener("click", function () {
-    const inp = window.prompt("Enter level title:", title);
-    if (inp !== null) {
-        title = inp;
-        level_select.options[level_select.selectedIndex].textContent = title;
-        updateLevel();
-    }
-});
-
-intro_change.addEventListener("click", function () {
-    const inp = window.prompt("Enter flavor text (HTML tags work):", intro_text);
-    if (inp !== null) {
-        intro_text = inp;
-        upper_text.innerHTML = intro_text;
-        updateLevel();
-    }
-});
+// rename_level.addEventListener("click", function () {
+//     const inp = window.prompt("Enter level title:", title);
+//     if (inp !== null) {
+//         title = inp;
+//         level_select.options[level_select.selectedIndex].textContent = title;
+//         updateLevel();
+//     }
+// });
 
 save_level.addEventListener("click", saveLevel);
 

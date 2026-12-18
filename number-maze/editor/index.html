@@ -51,11 +51,10 @@
                 <button id="nextLevel">
                     <span class="material-symbols-outlined">keyboard_arrow_right</span>
                 </button>
+            </div>
+            <div id="toolButtons">
                 <button id="deleteLevel">
                     <span class="material-symbols-outlined">delete</span>
-                </button>
-                <button id="renameLevel">
-                    <span class="material-symbols-outlined">drive_file_rename_outline</span>
                 </button>
                 <button id="saveLevel">
                     <span class="material-symbols-outlined">save</span>
@@ -76,10 +75,14 @@
         </div>
 
         <div id="intro">
+            <div id="textEdit">
+            <span><b>Edit title:</b></span>
+            <input id="titleEdit"></textarea>
+            <span><b>Edit flavor text:</b></span>
+            <textarea id="introTextEdit"></textarea>
+            <span><b>Preview flavor text:</b></span>
+            </div>
             <span id="introText"></span>
-            <button id="introChange">
-                <span class="material-symbols-outlined">drive_file_rename_outline</span>
-            </button>
         </div>
 
         <p id="status"></p>
@@ -96,28 +99,28 @@
 
         <div id="grid">
             <canvas id="game" width="600" height="600"></canvas>
-            <button id="expandUp">
+            <button id="expandUp" class="sizeButton">
                 <span class="material-symbols-outlined rot-270">arrow_menu_open</span>
             </button>
-            <button id="contractDown">
+            <button id="contractDown" class="sizeButton">
                 <span class="material-symbols-outlined rot-270">arrow_menu_close</span>
             </button>
-            <button id="expandDown">
+            <button id="expandDown" class="sizeButton">
                 <span class="material-symbols-outlined rot-90">arrow_menu_open</span>
             </button>
-            <button id="contractUp">
+            <button id="contractUp" class="sizeButton">
                 <span class="material-symbols-outlined rot-90">arrow_menu_close</span>
             </button>
-            <button id="expandLeft">
+            <button id="expandLeft" class="sizeButton">
                 <span class="material-symbols-outlined rot-180">arrow_menu_open</span>
             </button>
-            <button id="contractRight">
+            <button id="contractRight" class="sizeButton">
                 <span class="material-symbols-outlined rot-180">arrow_menu_close</span>
             </button>
-            <button id="expandRight">
+            <button id="expandRight" class="sizeButton">
                 <span class="material-symbols-outlined">arrow_menu_open</span>
             </button>
-            <button id="contractLeft">
+            <button id="contractLeft" class="sizeButton">
                 <span class="material-symbols-outlined">arrow_menu_close</span>
             </button>
         </div>
@@ -157,8 +160,6 @@
             Below is an explanation of the other buttons:<br>
             <span class="material-symbols-outlined">delete</span>: Delete the current level. You will receive a pop-up
             asking you to confirm this action.<br>
-            <span class="material-symbols-outlined">drive_file_rename_outline</span>: Rename the current level/change
-            the flavor text.<br>
             <span class="material-symbols-outlined">save</span>: Save the current level. This button turns <span
                 style="color:red"><b>red</b></span> if you have unsaved changes! [Hotkey: <b>s</b>]<br>
             <span class="material-symbols-outlined">play_arrow</span>: Playtest the current level. (Only available while
