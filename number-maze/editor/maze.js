@@ -71,6 +71,7 @@ setInterval(function () {
 let tile_selected = false;
 let selected_x = -2;
 let selected_y = -2;
+let original_text = "";
 let selected_text = "";
 
 let start_selected = false;
@@ -93,6 +94,10 @@ const delete_level = document.getElementById("deleteLevel");
 const rename_level = document.getElementById("renameLevel");
 const save_level = document.getElementById("saveLevel");
 const play_level = document.getElementById("playLevel");
+
+const edit_cell = document.getElementById("editCell");
+const edit_cell_input = document.getElementById("editCellInput");
+const edit_cell_desc = document.getElementById("editCellDesc");
 
 const intro_text_edit = document.getElementById("introTextEdit");
 const title_edit = document.getElementById("titleEdit");
@@ -498,12 +503,16 @@ async function draw() {
 
     // selected cell
     if (!playActive && tile_selected) {
-        ctx.fillStyle = "gray";
-        ctx.fillRect(selected_x * tile_size + half_wall_size, selected_y * tile_size + half_wall_size, tile_size, tile_size);
+        ctx.fillStyle = dark_mode ? "#333333" : "#cccccc";
+        ctx.fillRect((selected_x+0.08) * tile_size + half_wall_size, 
+            (selected_y+0.08) * tile_size + half_wall_size, 
+            0.84*tile_size, 0.84*tile_size);
     }
     if (!playActive && target_selected) {
-        ctx.fillStyle = "gray";
-        ctx.fillRect(target_x * tile_size + half_wall_size, target_y * tile_size + half_wall_size, tile_size, tile_size);
+        ctx.fillStyle = dark_mode ? "#333333" : "#cccccc";
+        ctx.fillRect((target_x+0.08) * tile_size + half_wall_size, 
+            (target_y+0.08) * tile_size + half_wall_size, 
+            0.84*tile_size, 0.84*tile_size);
     }
 
     // walls
@@ -796,50 +805,7 @@ document.addEventListener("keydown", function (event) {
     if([intro_text_edit, title_edit].includes(document.activeElement)){
         return;
     }
-    if (start_selected) {
-        if (event.key === "Enter") {
-            if (selected_text.match(/^-?\d+$/)) {
-                start_num = Number(selected_text);
-            } else {
-                start_num = 1;
-            }
-            player_num = start_num;
-            start_selected = false;
-        } else if (event.key.length === 1) {
-            selected_text += event.key;
-        } else if (event.key === "Backspace") {
-            selected_text = selected_text.slice(0, -1);
-        }
-        updateLevel();
-    } else if (target_selected) {
-        if (event.key === "Enter") {
-            if (selected_text.match(/^-?\d+$/)) {
-                target_num = Number(selected_text);
-            } else {
-                target_num = 1;
-            }
-            target_selected = false;
-        } else if (event.key.length === 1) {
-            selected_text += event.key;
-        } else if (event.key === "Backspace") {
-            selected_text = selected_text.slice(0, -1);
-        }
-        updateLevel();
-    } else if (tile_selected) {
-        if (event.key === "Enter") {
-            if (selected_text.match(/^[+x\/-](\d+)$/)) {
-                maze[selected_y][selected_x] = selected_text;
-            } else {
-                maze[selected_y][selected_x] = "";
-            }
-            tile_selected = false;
-        } else if (event.key.length === 1) {
-            selected_text += event.key;
-        } else if (event.key === "Backspace") {
-            selected_text = selected_text.slice(0, -1);
-        }
-        updateLevel();
-    } else {
+    if(!start_selected && !target_selected && !tile_selected) {
         if (event.key == "ArrowUp" || event.key == "w") {
             if (document.activeElement !== level_select) {
                 event.preventDefault();
@@ -1066,9 +1032,11 @@ canvas.addEventListener("pointerdown", function (event) {
     canSelectTarget = true;
     canSelectSame = !tile_selected;
     if (!playActive && start_selected) {
-        start_selected = false;
+        edit_cell_input.blur();
         canSelectStart = false;
+        start_selected = false;
         if (mouse_x !== target_x || mouse_y !== target_y) {
+            edit_cell_input.blur();
             start_x = mouse_x;
             start_y = mouse_y;
             player_x = start_x;
@@ -1077,6 +1045,7 @@ canvas.addEventListener("pointerdown", function (event) {
         }
         updateLevel();
     } else if (!playActive & target_selected) {
+        edit_cell_input.blur();
         target_selected = false;
         canSelectTarget = false;
         if (mouse_x !== start_x || mouse_y !== start_y) {
@@ -1086,10 +1055,33 @@ canvas.addEventListener("pointerdown", function (event) {
         }
         updateLevel();
     }
+    edit_cell_input.blur();
     tile_selected = false;
     intro_selected = false;
     mouse_down = true;
     canvas.setPointerCapture(event.pointerId);
+});
+
+function updateEditCellLocation(){
+    const w = edit_cell.offsetWidth;
+    const h = edit_cell.offsetHeight;
+    const x = selected_x * tile_size + rect.left + half_wall_size;
+    const y = selected_y * tile_size + rect.top + half_wall_size;;
+    // Center horizontally and stay within the viewport.
+    const left = Math.max(4, Math.min(
+        x + (tile_size - w) / 2,
+        window.innerWidth - w - 4
+    ));
+    // Show above the cell if possible, otherwise below.
+    const top = y >= h + 8 ? y - h - 8 : y + tile_size + 8;
+    edit_cell.style.left = `${left}px`;
+    edit_cell.style.top = `${top}px`;
+}
+
+window.addEventListener("scroll", () => {
+   if(edit_cell.checkVisibility()){
+        updateEditCellLocation();
+   }
 });
 
 canvas.addEventListener("pointerup", function (event) {
@@ -1101,20 +1093,39 @@ canvas.addEventListener("pointerup", function (event) {
 
         const mouse_x = Math.min(width - 1, Math.max(0, unclipped_mouse_x));
         const mouse_y = Math.min(height - 1, Math.max(0, unclipped_mouse_y));
+        selected_x = mouse_x;
+        selected_y = mouse_y;
         if (mouse_x === start_x && mouse_y === start_y) {
             if (canSelectStart) {
                 start_selected = true;
+                edit_cell.style.display = "block";
+                edit_cell_desc.innerHTML = 'Type a start number.';
+                updateEditCellLocation();
+                edit_cell_input.value = String(start_num);
+                edit_cell_input.focus();
                 selected_text = String(start_num);
+                original_text = String(start_num);
             }
         } else if (mouse_x === target_x && mouse_y === target_y) {
             if (canSelectTarget) {
                 target_selected = true;
+                edit_cell.style.display = "block";
+                edit_cell_desc.innerHTML = 'Type a target number.';
+                updateEditCellLocation();
+                edit_cell_input.value = String(target_num);
+                edit_cell_input.focus();
                 selected_text = String(target_num);
+                original_text = String(target_num);
             }
         } else if (canSelectSame || (selected_x !== mouse_x || selected_y !== mouse_y)) {
             tile_selected = true;
-            selected_x = mouse_x;
-            selected_y = mouse_y;
+            edit_cell.style.display = "block";
+            edit_cell_desc.innerHTML = 'Type a value (e.g., "x2" or "/3").';
+            updateEditCellLocation();
+            edit_cell_input.value = maze[selected_y][selected_x];
+            edit_cell_input.focus();
+            original_text = maze[selected_y][selected_x];
+
             selected_text = maze[selected_y][selected_x];
         }
         draw();
@@ -1472,6 +1483,94 @@ contract_left.addEventListener("click", function () {
         }
 
         updateLevel();
+    }
+});
+
+edit_cell_input.addEventListener("blur", function(){
+    if (!edit_cell_input.checkVisibility()) return; 
+    if(start_selected){
+        if (selected_text.match(/^-?\d+$/)) {
+            start_num = Number(selected_text);
+        } else {
+            start_num = 1;
+        }
+        player_num = start_num;
+        start_selected = false;
+        updateLevel();
+    }
+    else if(target_selected){
+        if (selected_text.match(/^-?\d+$/)) {
+            target_num = Number(selected_text);
+        } else {
+            target_num = 1;
+        }
+        target_selected = false;
+        updateLevel();
+    }
+    else if(tile_selected){
+        if (edit_cell_input.value.match(/^[+x\/-](\d+)$/) 
+        || edit_cell_input.value === "") {
+            maze[selected_y][selected_x] = edit_cell_input.value;
+            updateLevel();
+        }
+        else{
+            maze[selected_y][selected_x] = original_text;
+            updateLevel();
+        }
+        tile_selected = false;
+    }
+    edit_cell.style.display = "none";
+});
+
+edit_cell_input.addEventListener("input", function(){
+    selected_text = edit_cell_input.value;
+    updateLevel();
+});
+
+edit_cell_input.addEventListener("keydown", function(e){
+    e.stopPropagation();
+    if (e.key === "Enter") {
+        if (start_selected){
+            if (edit_cell_input.value.match(/^-?\d+$/)) {
+                start_num = Number(edit_cell_input.value);
+            } else {
+                start_num = 1;
+            }
+            player_num = start_num;
+        }
+        else if (target_selected){
+            if (edit_cell_input.value.match(/^-?\d+$/)) {
+                target_num = Number(edit_cell_input.value);
+            } else {
+                target_num = 1;
+            }
+        }
+        else if(tile_selected){
+            if (edit_cell_input.value.match(/^[+x\/-](\d+)$/) || 
+                edit_cell_input.value === "") {
+                maze[selected_y][selected_x] = edit_cell_input.value;
+            }
+            selected_text = "";
+            tile_selected = false;
+        }
+        updateLevel();
+        edit_cell.style.display = "none";
+    } else if (e.key === "Escape") {
+        if (start_selected){
+            start_num = Number(original_text);
+            selected_text = original_text;
+            player_num = start_num;
+        }
+        else if (target_selected){
+            target_num = Number(original_text);
+            selected_text = original_text;
+        }
+        else if(tile_selected){
+            maze[selected_y][selected_x] = original_text;
+            tile_selected = false;
+        }
+        updateLevel();
+        edit_cell.style.display = "none";
     }
 });
 

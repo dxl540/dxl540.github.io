@@ -472,6 +472,28 @@ body.dark button:hover {
     margin-top: 20px;
 }
 
+
+#editCell{
+    position: fixed;
+    width: 150px;
+    z-index: 100;
+    padding: 7px;
+    display: none;
+    background-color: rgba(255, 255, 255, 0.7);
+}
+
+body.dark > #editCell{
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+
+#editCell > span{
+    display: inline-block;
+    font-size: 10px;
+}
+#editCell > input{
+    width: 150px;
+}
 .material-symbols-outlined {
     font-size: inherit;
 }

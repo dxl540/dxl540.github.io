@@ -77,7 +77,7 @@
         <div id="intro">
             <div id="textEdit">
             <span><b>Edit title:</b></span>
-            <input id="titleEdit"></textarea>
+            <input id="titleEdit"></input>
             <span><b>Edit flavor text:</b></span>
             <textarea id="introTextEdit"></textarea>
             <span><b>Preview flavor text:</b></span>
@@ -145,13 +145,18 @@
 
     </div>
 
+    <div id="editCell">
+        <span id="editCellDesc"></span>
+        <input id="editCellInput"></input>
+    </div>
+
     <dialog id="infoDialog">
         <button id="close" aria-label="Close modal">&times;</button>
         <h2>How to use this level editor</h2>
         <p><b>Dragging</b> places/removes walls.<br>
             <b>Click</b> on a cell to <b>type</b> a new value into it (this will highlight the cell <span
                 style="color:gray"><b>gray</b></span>).
-            Once you are done typing, press <b>Enter</b> to save the new value.<br>
+            Once you are done typing, press <b>Enter</b> or click away to save the new value.<br>
             <b>Click</b> on the start or end cells, then <b>click</b> somewhere else to move them. (The start and end
             cells cannot overlap.)<br>
             The <b>arrows</b> around the edge of the grid can be used to change the grid size.<br>
