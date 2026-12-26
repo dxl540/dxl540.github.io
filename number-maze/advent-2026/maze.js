@@ -100,31 +100,6 @@ setInterval(function () {
             time_text.textContent = `Time elapsed`;
             time_display.textContent = `${show_time(adventLevelTimes[level_id])}`;
         }
-
-        if (level_select.selectedIndex === 0) {
-            if (days_since_start < 1) {
-                let time_to_start = start_date - currentTimestamp;
-                if (time_to_start > 0) {
-                    upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(time_to_start)}!
-    Once the calendar starts, refresh the page to see the first puzzle!
-    Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
-
-    Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-    Thanks to Mark Saengrungkongka for helping with UI redesign!
-
-    During the calendar, you'll be able to view and share your overall results here.`
-                } else {
-                    upper_text.innerHTML = `The <b>2026 Number Mazes Advent Calendar</b> has started!
-    <b>Refresh the page</b> to see the first puzzle!
-    Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
-
-    Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-    Thanks to Mark Saengrungkongka for helping with UI redesign!
-
-    During the calendar, you'll be able to view and share your overall results here.`
-                }
-            }
-        }
         localStorage.setItem("adventLevelTimes", JSON.stringify(adventLevelTimes));
     }
 }, 250);
@@ -275,28 +250,6 @@ function initialize_maze(level_number) {
     share_all.classList.toggle("hidden", true);
     share_all_copied.innerText = "";
     if (level_number === 0) {
-        if (days_since_start < 1) {
-            intro_text = `The <b>2026 Number Mazes Advent Calendar</b> starts in ${show_time(start_date - current_time)}!
-Once the calendar starts, refresh the page to see the first puzzle!
-Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
-
-Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-Thanks to Mark Saengrungkongka for helping with UI redesign!
-
-During the calendar, you'll be able to view and share your overall results here.`
-        } else if (days_since_start > 25) {
-            intro_text = `The <b>2026 Number Mazes Advent Calendar</b> has concluded!
-You can still continue working on the puzzles; they'll stay on this site indefinitely.
-Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
-(Remember that Day 0 is <i>much harder</i> than Day 1!)
-
-Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-Thanks to Mark Saengrungkongka for helping with UI redesign!
-And thank you for playing!
-
-You can view and share your overall results here.`
-        }
-
         intro_text += "\n <center><table> <style>td {padding: 2px 5px;} </style>";
         for (let i = 1; i < levels.length; i++) {
             const temp_id = levels[i].id;

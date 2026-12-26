@@ -10,19 +10,12 @@ const all_levels = [
     {
         id: "day0",
         title: "In Prod",
-        intro_text: `The <b>2026 Number Mazes Advent Calendar</b> is currently ongoing!
-        Refresh the page to view the latest puzzle, or use the selector above to view past puzzles.
-        Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
-        (Remember that Day 0 is <i>much harder</i> than Day 1!)
-        
-        Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
-        Thanks to Mark Saengrungkongka for helping with UI redesign!
-        
-        You can view and share your overall results here.`,
-        alt_intro_text: `The <b>2026 Number Mazes Advent Calendar</b> has concluded!
+        intro_text: `The <b>2026 Number Mazes Advent Calendar</b> has concluded!
         You can still continue working on the puzzles; they'll stay on this site indefinitely.
         Rules and tutorial can be found <a href=https://dxl540.github.io/number-maze>here</a>.
         (Remember that Day 0 is <i>much harder</i> than Day 1!)
+
+        Want more puzzles? Try out the <a href=https://dxl540.github.io/number-maze/editor>level editor!</a>
 
         Thanks to Frank Wang, Mark Saengrungkongka, and Isabella Zhu for testsolving!
         Thanks to Mark Saengrungkongka for helping with UI redesign!
